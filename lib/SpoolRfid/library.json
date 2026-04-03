@@ -1,0 +1,7 @@
+{
+  "name": "SpoolRfid",
+  "version": "1.0.0",
+  "description": "MFRC522 RFID spool tag writer and Creality material database HTTP service",
+  "frameworks": "arduino",
+  "platforms": "espressif32"
+}
