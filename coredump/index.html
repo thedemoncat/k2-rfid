@@ -1,0 +1,2264 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Прошивка ESP32 для записи RFID-катушек Creality K2 и документация по формату метки и файлам принтера; веб-интерфейс на базе ESP32 SvelteKit.">
+      
+      
+        <meta name="author" content="k2-rfid">
+      
+      
+      
+        <link rel="prev" href="../buildprocess/">
+      
+      
+        <link rel="next" href="../sveltekit/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>Core dump analysis - K2-RFID</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#core-dump-analysis" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="K2-RFID" class="md-header__button md-logo" aria-label="K2-RFID" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            K2-RFID
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Core dump analysis
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue" data-md-color-accent="blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../K2-RFID-tag-and-printer-files/" class="md-tabs__link">
+          
+  
+  
+  K2-RFID
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../example-json/" class="md-tabs__link">
+          
+  
+  
+  Примеры JSON (принтер)
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../gettingstarted/" class="md-tabs__link">
+          
+  
+  
+  Build Tools
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+  Debugging
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../sveltekit/" class="md-tabs__link">
+          
+  
+  
+  Front End
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../statefulservice/" class="md-tabs__link">
+          
+  
+  
+  Back End
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="K2-RFID" class="md-nav__button md-logo" aria-label="K2-RFID" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    K2-RFID
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    K2-RFID
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    K2-RFID
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../K2-RFID-tag-and-printer-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFID-метка и файлы принтера
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../firmware-filament-rfid/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Прошивка: филамент и запись RFID
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../printer-database-upload-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Архитектура: база на принтере и перезагрузка
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Примеры JSON (принтер)
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Примеры JSON (принтер)
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../example-json/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Обзор
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../example-json/tn_data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    tn_data.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../example-json/material_modify_info/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    material_modify_info.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../example-json/material_box_info/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    material_box_info.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../example-json/material_database/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    material_database.json
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build Tools
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Build Tools
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../gettingstarted/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../buildprocess/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Build Process
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Debugging
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Debugging
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core dump analysis
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Core dump analysis
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Dependencies
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Dependencies">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#install-with-pip" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Install with pip
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#gdb-xtensa-toolchain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GDB (xtensa toolchain)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-are-core-dumps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What are core dumps?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What are core dumps?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#why-use-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Why use them?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#how-they-are-generated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How they are generated
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#working-with-core-dumps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Working with core dumps
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Working with core dumps">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-get-the-dump-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Get the dump file
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-have-the-matching-elf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Have the matching ELF
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-run-the-analysis-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Run the analysis script
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#script-usage-and-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Script usage and configuration
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Script usage and configuration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#basic-usage" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic usage
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#arguments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arguments
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configuration-tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration tips
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#example-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-investigating-a-stack-overflow-using-the-tcb-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: investigating a stack overflow using the TCB table
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Example: investigating a stack overflow using the TCB table">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-typical-panic-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Typical panic output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-run-the-analysis-script" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Run the analysis script
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-find-the-faulty-task-eg-tcb6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Find the faulty task (e.g. TCB6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-resolve-addresses-to-symbols" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Resolve addresses to symbols
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-interpret-the-result-for-tcb6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Interpret the result for TCB6
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-summary-table-example" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Summary table (example)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-task-watchdog-timeout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: Task Watchdog timeout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Example: Task Watchdog timeout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-typical-panic-output_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Typical panic output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-run-the-analysis-script_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Run the analysis script
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-inspect-the-blocking-code-in-gdb" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Inspect the blocking code in GDB
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Fix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-heap-corruption-use-after-free" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: Heap corruption / use-after-free
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Example: Heap corruption / use-after-free">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-typical-panic-output_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Typical panic output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-analyse-the-dump" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Analyse the dump
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-fix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Fix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#example-assert-abort-esp_error_check" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Example: ASSERT / abort (ESP_ERROR_CHECK)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Example: ASSERT / abort (ESP_ERROR_CHECK)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-typical-panic-output_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Typical panic output
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-find-the-abort-location" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Find the abort location
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-fix_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Fix
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Front End
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Front End
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sveltekit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SvelteKit front-end
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../structure/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Customizing the Front End
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../stores/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Back End
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Back End
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../statefulservice/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developing with the Framework
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../restfulapi/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RESTful API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="core-dump-analysis">Core dump analysis</h1>
+<p>This page describes what ESP32 core dumps are, how to obtain and analyse them, and how to use the <code>analyze_dump.py</code> script. It also includes an example of investigating a stack overflow using the TCB (Task Control Block) table.</p>
+<hr />
+<h2 id="dependencies">Dependencies</h2>
+<p>The script <code>tools/analyze_dump.py</code> requires Python 3.7+ and the following packages:</p>
+<table>
+<thead>
+<tr>
+<th>Package</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>esp-coredump</strong></td>
+<td>Load and decode ESP32 core dumps, run GDB.</td>
+</tr>
+<tr>
+<td><em>construct</em></td>
+<td>Parsing binary structures (installed with esp-coredump).</td>
+</tr>
+<tr>
+<td><em>esptool</em></td>
+<td>Optional; used by esp-coredump for some operations.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-with-pip">Install with pip</h3>
+<p>From the project root:</p>
+<p>Install the main package only (dependencies will be pulled in):</p>
+<div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>esp-coredump
+</code></pre></div>
+<p>Use a virtual environment to avoid conflicts with other projects:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+<span class="c1"># Windows:</span>
+.venv<span class="se">\S</span>cripts<span class="se">\a</span>ctivate
+<span class="c1"># Linux/macOS:</span>
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+pip<span class="w"> </span>install<span class="w"> </span>esp-coredump
+</code></pre></div>
+<h3 id="gdb-xtensa-toolchain">GDB (xtensa toolchain)</h3>
+<p>The script also needs a GDB for your chip (e.g. <code>xtensa-esp32s3-elf-gdb</code>). It is usually provided by the <strong>ESP-IDF toolchain</strong>. If you use PlatformIO or ESP-IDF, the toolchain is often already installed; the script will try to find GDB automatically. Otherwise install the <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/get-started/">ESP-IDF tools</a> or pass GDB explicitly with <code>--gdb /path/to/xtensa-esp32s3-elf-gdb</code>.</p>
+<hr />
+<h2 id="what-are-core-dumps">What are core dumps?</h2>
+<p>A <strong>core dump</strong> is a snapshot of the device state at the moment of a crash or fatal exception. It includes:</p>
+<ul>
+<li><strong>CPU register state</strong> (e.g. PC, SP, A0–A15 on Xtensa)</li>
+<li><strong>Memory regions</strong> (RAM, parts of flash as configured)</li>
+<li><strong>Task Control Blocks (TCB)</strong> and their <strong>backtraces</strong> for each task</li>
+</ul>
+<p>ESP-IDF can write this snapshot to flash (coredump partition), to a host over UART, or to a file. You then analyse it on the host with the same <strong>ELF</strong> binary that was running on the device so that addresses can be resolved to symbols (functions, line numbers).</p>
+<h3 id="why-use-them">Why use them?</h3>
+<ul>
+<li><strong>Post-mortem debugging</strong>: Understand why the device crashed without needing a debugger attached.</li>
+<li><strong>Field diagnostics</strong>: Get a dump from a device in the field (e.g. via UART or stored in flash) and analyse it later with the matching ELF.</li>
+<li><strong>Stack overflows</strong>: See which task overflowed (e.g. TCB6) and what the call stack was.</li>
+</ul>
+<h3 id="how-they-are-generated">How they are generated</h3>
+<ol>
+<li><strong>Enable core dumps</strong> in menuconfig:<br />
+<strong>Component config → ESP System Settings → Core dump destination</strong> (e.g. Flash, UART, or Disable).</li>
+<li>When a fatal exception occurs (crash, abort, panic), the <strong>core dump component</strong> runs and writes the snapshot to the chosen destination.</li>
+<li>You <strong>retrieve the dump</strong> (read from flash, capture from UART, or use a file) and save it as a binary file (e.g. <code>coredump.bin</code>).</li>
+</ol>
+<hr />
+<h2 id="working-with-core-dumps">Working with core dumps</h2>
+<h3 id="1-get-the-dump-file">1. Get the dump file</h3>
+<ul>
+<li><strong>Flash</strong>: Use <code>espcoredump.py</code> or your IDF/PlatformIO workflow to read the coredump partition and save to a file.</li>
+<li><strong>UART</strong>: Configure “Core dump destination → UART” and capture the binary stream to a file when the device panics.</li>
+<li><strong>File</strong>: If you already have a <code>.bin</code> file from flash or UART, use it as the <code>core-dump-file</code> argument for the script.</li>
+</ul>
+<h3 id="2-have-the-matching-elf">2. Have the matching ELF</h3>
+<p>The dump was produced by a specific firmware build. You <strong>must</strong> use the <strong>same</strong> ELF that was flashed (or one built from the same commit). The script can search for it by:</p>
+<ul>
+<li><strong>SHA256 hash</strong> stored in the dump (recommended), or  </li>
+<li><strong>Standard names</strong> (e.g. <code>firmware.elf</code>, <code>ssvc_open_connect.elf</code>) or “latest” ELF in the project.</li>
+</ul>
+<p>If the ELF does not match, addresses may resolve to wrong symbols or “???”.</p>
+<h3 id="3-run-the-analysis-script">3. Run the analysis script</h3>
+<p>The project script <code>tools/analyze_dump.py</code>:</p>
+<ol>
+<li>Loads the core dump and reads its metadata (e.g. SHA256).</li>
+<li>Finds a suitable GDB (e.g. <code>xtensa-esp32s3-elf-gdb</code>) and, on Windows, can set up the ESP-IDF environment.</li>
+<li>Locates the matching ELF (by hash, name, or fallback).</li>
+<li>Runs the ESP-IDF coredump analysis (backtraces, panic reason, etc.).</li>
+<li>Prints a <strong>GDB command</strong> so you can open the core file in GDB for interactive inspection.</li>
+</ol>
+<hr />
+<h2 id="script-usage-and-configuration">Script usage and configuration</h2>
+<h3 id="basic-usage">Basic usage</h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>&lt;core-dump-file&gt;
+</code></pre></div>
+<p>Example:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+</code></pre></div>
+<p>The script will:</p>
+<ul>
+<li>On <strong>Windows</strong>: Try to initialize the ESP-IDF environment using the default PowerShell profile (if present).</li>
+<li>Search for <strong>GDB</strong> in standard ESP-IDF locations and in <code>PATH</code>.</li>
+<li>Load the dump, extract the SHA256, and search for an ELF with that hash in the project (e.g. <code>build</code>, <code>build/elf</code>, etc.).</li>
+<li>Run the core dump decoder and print the summary plus the GDB command.</li>
+</ul>
+<h3 id="arguments">Arguments</h3>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Short</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core-dump-file</code></td>
+<td>—</td>
+<td><strong>Required.</strong> Path to the core dump file (e.g. <code>coredump.bin</code>).</td>
+</tr>
+<tr>
+<td><code>--prog</code></td>
+<td>—</td>
+<td>Path to the application ELF file. If omitted, the script searches by hash or standard names.</td>
+</tr>
+<tr>
+<td><code>--gdb</code></td>
+<td><code>-g</code></td>
+<td>Path to the GDB executable (e.g. <code>xtensa-esp32s3-elf-gdb</code>). If omitted, the script searches automatically.</td>
+</tr>
+<tr>
+<td><code>--elf-dir</code></td>
+<td><code>-e</code></td>
+<td>Additional directory to search for ELF files. Can be repeated.</td>
+</tr>
+<tr>
+<td><code>--chip</code></td>
+<td>—</td>
+<td>Target chip (<code>auto</code>, or a supported target). Default: <code>auto</code>.</td>
+</tr>
+<tr>
+<td><code>--port</code></td>
+<td><code>-p</code></td>
+<td>Serial port (for workflows that need it).</td>
+</tr>
+<tr>
+<td><code>--baud</code></td>
+<td><code>-b</code></td>
+<td>Baud rate. Default: 115200.</td>
+</tr>
+<tr>
+<td><code>--ps-profile</code></td>
+<td>—</td>
+<td><strong>(Windows)</strong> Path to ESP-IDF PowerShell profile. Default: standard Espressif path.</td>
+</tr>
+<tr>
+<td><code>--skip-esp-setup</code></td>
+<td>—</td>
+<td>Skip ESP-IDF environment setup (e.g. if PATH is already set).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="configuration-tips">Configuration tips</h3>
+<ul>
+<li><strong>ELF not found</strong>: Use <code>--prog path/to/firmware.elf</code> or add search dirs with <code>--elf-dir build --elf-dir ../other/build</code>.</li>
+<li><strong>GDB not found</strong>: Install the ESP-IDF toolchain or pass GDB explicitly:<br />
+<code>--gdb /path/to/xtensa-esp32s3-elf-gdb</code> (Linux/macOS) or<br />
+<code>--gdb "C:\Espressif\tools\...\xtensa-esp32s3-elf-gdb.exe"</code> (Windows).</li>
+<li><strong>Linux/macOS</strong>: The script does not run the Windows PowerShell profile. Source your ESP-IDF environment in the shell if needed, e.g. <code>source $IDF_PATH/export.sh</code>, so that <code>xtensa-esp32s3-elf-gdb</code> is in <code>PATH</code> if you do not pass <code>--gdb</code>.</li>
+</ul>
+<h3 id="example-commands">Example commands</h3>
+<div class="highlight"><pre><span></span><code><span class="c1"># Automatic ELF and GDB detection</span>
+python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+
+<span class="c1"># Specify ELF and GDB</span>
+python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>--prog<span class="w"> </span>build/firmware.elf<span class="w"> </span>--gdb<span class="w"> </span>/opt/esp/tools/xtensa-esp32s3-elf-gdb<span class="w"> </span>coredump.bin
+
+<span class="c1"># Add extra directories for ELF search</span>
+python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>--elf-dir<span class="w"> </span>build<span class="w"> </span>--elf-dir<span class="w"> </span>../firmware/build<span class="w"> </span>coredump.bin
+
+<span class="c1"># Skip ESP-IDF setup (e.g. already in correct environment)</span>
+python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>--skip-esp-setup<span class="w"> </span>coredump.bin
+</code></pre></div>
+<hr />
+<h2 id="example-investigating-a-stack-overflow-using-the-tcb-table">Example: investigating a stack overflow using the TCB table</h2>
+<p>When a task’s stack overflows, the panic output and the core dump often point to a specific <strong>TCB</strong> (Task Control Block). The decoder prints backtraces <strong>per task</strong>; the one that overflowed is usually the crashing task (e.g. <strong>TCB6</strong> in this example).</p>
+<h3 id="1-typical-panic-output">1. Typical panic output</h3>
+<p>You might see something like:</p>
+<div class="highlight"><pre><span></span><code>CORRUPT HEAP: Bad head at 0x3fcxxxxx. Expected 0xabba1234 got 0x...
+...
+Task with corrupted stack: TCB6
+</code></pre></div>
+<p>or a <strong>Stack canary watchpoint</strong> or <strong>LoadProhibited</strong> in the context of a task name that corresponds to one of the TCBs.</p>
+<h3 id="2-run-the-analysis-script">2. Run the analysis script</h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+</code></pre></div>
+<p>The script will print a summary that includes <strong>backtraces for each task</strong>, often labelled by TCB index (e.g. “Backtrace for TCB0”, “Backtrace for TCB6”, …).</p>
+<h3 id="3-find-the-faulty-task-eg-tcb6">3. Find the faulty task (e.g. TCB6)</h3>
+<ul>
+<li>In the script output, locate the backtrace for <strong>TCB6</strong> (or the TCB number mentioned in the panic).</li>
+<li>If the panic reason says “Stack canary” or “corrupted stack” and points to TCB6, that task’s stack overflowed.</li>
+</ul>
+<p>Example of what you might see:</p>
+<div class="highlight"><pre><span></span><code>Backtrace for TCB6: 0x4008abcd:0x3fc9f000 0x40081234:0x3fc9f020 ...
+</code></pre></div>
+<h3 id="4-resolve-addresses-to-symbols">4. Resolve addresses to symbols</h3>
+<p>The script uses the ELF to resolve these addresses. In the summary you should see function names (and possibly files) for each frame. If not, run GDB as suggested at the end of the script output:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>esp_coredump<span class="w"> </span>dbg_corefile<span class="w"> </span>--gdb<span class="w"> </span><span class="s2">&quot;/path/to/xtensa-esp32s3-elf-gdb&quot;</span><span class="w"> </span>--core<span class="w"> </span>coredump.bin<span class="w"> </span>build/firmware.elf
+</code></pre></div>
+<p>In GDB:</p>
+<ul>
+<li><strong>Backtrace for the crashing task</strong>:<br />
+<code>thread apply 6 bt full</code><br />
+  (if TCB6 is thread 6; adjust the thread number to match your decoder output).</li>
+<li><strong>Frame and locals</strong>:<br />
+<code>f 0</code> then <code>info locals</code>.</li>
+<li><strong>All threads</strong>:<br />
+<code>info threads</code> then <code>thread N</code> and <code>bt full</code> for the overflowing task.</li>
+</ul>
+<h3 id="5-interpret-the-result-for-tcb6">5. Interpret the result for TCB6</h3>
+<ul>
+<li><strong>Cause</strong>: The stack of the task corresponding to TCB6 grew beyond its allocated size (e.g. large local buffers, deep recursion, or big structures on the stack).</li>
+<li><strong>Fix</strong>:  </li>
+<li>Increase this task’s stack size in the code (e.g. <code>xTaskCreate(..., stack_size, ...)</code> or <code>CONFIG_..._TASK_STACK_SIZE</code> in menuconfig), or  </li>
+<li>Reduce stack usage: move large buffers to heap, reduce recursion depth, or split work.</li>
+</ul>
+<h3 id="6-summary-table-example">6. Summary table (example)</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Reproduce crash and capture core dump (flash/UART/file).</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Run <code>python tools/analyze_dump.py coredump.bin</code>.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>In the output, find the TCB mentioned in the panic (e.g. TCB6) and its backtrace.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Resolve symbols (script output or GDB: <code>bt full</code>, <code>thread apply N bt full</code>).</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Identify the task and the functions that use most stack (large locals, recursion).</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Increase that task’s stack size or reduce stack usage.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="example-task-watchdog-timeout">Example: Task Watchdog timeout</h2>
+<p>When a task does not yield for too long (no <code>vTaskDelay</code>, blocking calls, or heavy computation in a tight loop), the <strong>Task Watchdog</strong> can fire and reset the chip.</p>
+<h3 id="1-typical-panic-output_1">1. Typical panic output</h3>
+<p>You may see something similar to:</p>
+<div class="highlight"><pre><span></span><code>Task watchdog got triggered. The following tasks did not reset the watchdog in time:
+ - idle (TCB3)
+ - comm-task (TCB6)
+...
+abort() was called at PC 0x400e1234 on core 0
+</code></pre></div>
+<h3 id="2-run-the-analysis-script_1">2. Run the analysis script</h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+</code></pre></div>
+<p>Look for the <strong>backtrace of the task mentioned in the panic</strong> (e.g. <code>comm-task</code> / <code>TCB6</code>). The decoder output will usually contain a section with backtraces per TCB.</p>
+<h3 id="3-inspect-the-blocking-code-in-gdb">3. Inspect the blocking code in GDB</h3>
+<p>Open the core dump in GDB using the command printed by the script, then:</p>
+<div class="highlight"><pre><span></span><code>info threads           # list all tasks
+thread N               # select the thread corresponding to comm-task / TCB6
+bt full                # see the full backtrace and local variables
+</code></pre></div>
+<p>Check where the task is stuck:</p>
+<ul>
+<li>Tight loop without <code>vTaskDelay</code> or yielding.</li>
+<li>Long-running computation on the main / communication task.</li>
+<li>Waiting on a mutex/semaphore from ISR-unsafe context.</li>
+</ul>
+<h3 id="4-fix">4. Fix</h3>
+<ul>
+<li>Insert <strong>periodic delays</strong> or yields inside long loops (e.g. <code>vTaskDelay(1)</code>).</li>
+<li>Offload heavy computation to a <strong>dedicated worker task</strong> with its own stack and lower priority.</li>
+<li>Ensure blocking calls have <strong>timeouts</strong> and that you handle them properly.</li>
+</ul>
+<hr />
+<h2 id="example-heap-corruption-use-after-free">Example: Heap corruption / use-after-free</h2>
+<p>Heap corruption is harder to debug because the crash often happens <strong>later</strong> than the actual bug. Core dumps help by showing the state of the heap and backtraces of all tasks at the moment of failure.</p>
+<h3 id="1-typical-panic-output_2">1. Typical panic output</h3>
+<p>You might see one of:</p>
+<div class="highlight"><pre><span></span><code>CORRUPT HEAP: Bad head at 0x3fcxxxxx. Expected 0xabba1234 got 0x...
+assertion &quot;heap != NULL &amp;&amp; &quot;free() target pointer is outside heap areas&quot;&quot; failed
+</code></pre></div>
+<h3 id="2-analyse-the-dump">2. Analyse the dump</h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+</code></pre></div>
+<p>Then, open GDB:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>-m<span class="w"> </span>esp_coredump<span class="w"> </span>dbg_corefile<span class="w"> </span>--gdb<span class="w"> </span>/path/to/xtensa-esp32s3-elf-gdb<span class="w"> </span>--core<span class="w"> </span>coredump.bin<span class="w"> </span>build/firmware.elf
+</code></pre></div>
+<p>In GDB:</p>
+<div class="highlight"><pre><span></span><code>bt full            # if crash is in malloc/free/heap functions
+info threads       # inspect other threads that might be freeing the same memory
+</code></pre></div>
+<p>Look for:</p>
+<ul>
+<li>Double <code>free()</code> on the same pointer.</li>
+<li>Free from one task and later use (dereference) from another (<strong>use-after-free</strong>).</li>
+<li>Writing past the end of a dynamically allocated buffer.</li>
+</ul>
+<h3 id="3-fix">3. Fix</h3>
+<ul>
+<li>Use <strong>ownership rules</strong>: one task “owns” a buffer and is responsible for freeing it.</li>
+<li>Replace raw pointers with safer patterns (e.g. reference counting, ownership flags).</li>
+<li>Add <strong>bounds checks</strong> for all buffer writes, especially when parsing external data.</li>
+</ul>
+<hr />
+<h2 id="example-assert-abort-esp_error_check">Example: ASSERT / abort (ESP_ERROR_CHECK)</h2>
+<p>ESP-IDF often calls <code>abort()</code> when an <code>assert()</code> or <code>ESP_ERROR_CHECK()</code> fails. Core dumps make it easy to jump <strong>exactly</strong> to the source line that triggered the abort.</p>
+<h3 id="1-typical-panic-output_3">1. Typical panic output</h3>
+<div class="highlight"><pre><span></span><code>abort() was called at PC 0x400d5678 on core 1
+
+ELF file SHA256: ...
+Backtrace: 0x400d5678:0x3ffb1f10 0x4008abcd:0x3ffb1f30 ...
+</code></pre></div>
+<h3 id="2-find-the-abort-location">2. Find the abort location</h3>
+<p>Run:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>tools/analyze_dump.py<span class="w"> </span>coredump.bin
+</code></pre></div>
+<p>Then open GDB (using the script’s suggested command) and run:</p>
+<div class="highlight"><pre><span></span><code>bt full          # see the full stack
+f 0              # go to the top frame where abort() was called
+list             # show the source code around the current line
+</code></pre></div>
+<p>You will typically land inside <code>ESP_ERROR_CHECK</code>/<code>assert</code> or just above it, seeing:</p>
+<ul>
+<li>The <strong>function</strong> that failed.</li>
+<li>The <strong>error code</strong> or condition that was not met.</li>
+</ul>
+<h3 id="3-fix_1">3. Fix</h3>
+<ul>
+<li>If it is an <code>ESP_ERROR_CHECK</code>, handle the error instead of unconditionally aborting (log, retry, fail gracefully).</li>
+<li>If it is an <code>assert</code>, either:</li>
+<li>Fix the logic so the invariant holds, or</li>
+<li>Replace <code>assert</code> with a <strong>runtime check</strong> that reports a controlled error instead of aborting in production.</li>
+</ul>
+<hr />
+<h2 id="references">References</h2>
+<ul>
+<li><strong>ESP-IDF Core dump documentation</strong>: <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/core_dump.html">Core Dump</a> (Espressif).</li>
+<li><strong>Project script</strong>: <code>tools/analyze_dump.py</code> (English, supports Windows and Linux/macOS).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 K2-RFID &mdash;
+<a href="#__consent">Cookie settings</a>
+
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/DnG-Crafts/K2-RFID" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://discord.gg/MTn9mVUG5n" target="_blank" rel="noopener" title="discord.gg" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1.1s-.6.4-.8.8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2C162.5 39 122.2 51.5 84.1 69c-.3.1-.6.4-.8.7C7.1 183.5-13.8 294.6-3.6 404.2c0 .3.1.5.2.8s.3.4.5.6c44.4 32.9 94 58 146.8 74.2.4.1.8.1 1.1 0s.7-.4.9-.7c11.3-15.4 21.4-31.8 30-48.8.1-.2.2-.5.2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6.2-.9.3-.5.6-.7c3.1-2.3 6.2-4.7 9.1-7.1.3-.2.6-.4.9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1.7-.2 1-.2s.7.2.9.4c2.9 2.4 6 4.9 9.1 7.2.2.2.4.4.6.7s.2.6.2.9-.1.6-.3.9-.4.5-.6.6c-14.7 8.6-30 15.9-45.9 21.8-.2.1-.5.2-.7.4s-.3.4-.4.7-.1.5-.1.8.1.5.2.8c8.8 17 18.8 33.3 30 48.8.2.3.6.6.9.7s.8.1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2.2-.2.4-.4.5-.6s.2-.5.2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2m195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+      <div class="md-consent" data-md-component="consent" id="__consent" hidden>
+        <div class="md-consent__overlay"></div>
+        <aside class="md-consent__inner">
+          <form class="md-consent__form md-grid md-typeset" name="consent">
+            
+
+
+
+  
+
+<h4>Cookie consent</h4>
+<p>We use cookies to recognize your repeated visits and preferences, as well as to measure the effectiveness of our documentation and whether users find what they're searching for. With your consent, you're helping us to make our documentation better.</p>
+<input class="md-toggle" type="checkbox" id="__settings" checked>
+<div class="md-consent__settings">
+  <ul class="task-list">
+    
+    
+      
+    
+    
+      
+    
+    
+  </ul>
+</div>
+<div class="md-consent__controls">
+  
+    
+      <button class="md-button md-button--primary">Accept</button>
+    
+    
+    
+  
+    
+    
+      <button type="reset" class="md-button md-button--primary">Reject</button>
+    
+    
+  
+</div>
+          </form>
+        </aside>
+      </div>
+      <script>var consent=__md_get("__consent");if(consent)for(var input of document.forms.consent.elements)input.name&&(input.checked=consent[input.name]||!1);else"file:"!==location.protocol&&setTimeout((function(){document.querySelector("[data-md-component=consent]").hidden=!1}),250);var form=document.forms.consent;for(var action of["submit","reset"])form.addEventListener(action,(function(e){if(e.preventDefault(),"reset"===e.type)for(var n of document.forms.consent.elements)n.name&&(n.checked=!1);__md_set("__consent",Object.fromEntries(Array.from(new FormData(form).keys()).map((function(e){return[e,!0]})))),location.hash="",location.reload()}))</script>
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.expand", "toc.follow", "toc.integrate", "navigation.top", "content.code.copy"], "search": "../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>
